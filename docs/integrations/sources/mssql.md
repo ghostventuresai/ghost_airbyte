@@ -60,6 +60,14 @@ On Airbyte Cloud, only secured connections to your MSSQL instance are supported 
 configuration. You may either configure your connection using one of the supported SSL Methods or by
 using an SSH Tunnel.
 
+### Inclusive lower bounds for incremental sync
+
+For streams which use incremental sync, **Use inclusive lower-bounds for incremental sync** ensures
+that each new sync operations is _inclusive_ of the latest-seen cursor key. Keep this disabled only
+if you are confident your cursor key is monotonically increasing, with no ties between records.
+Timestamp cursor keys are truncated to 6 decimal places (micro-second precision), and you should
+always enable this field if two records can arrive with sub-microsecond update times.
+
 ## Authentication with Microsoft Entra ID
 
 This connector supports [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/) (formerly Azure Active Directory) authentication using a service principal, as an alternative to SQL Server username and password authentication. This is the recommended authentication mode for Azure SQL Database and Azure SQL Managed Instance.
@@ -473,6 +481,7 @@ If you use Airbyte Cloud and your organization restricts access to specific IPs,
 
 | Version     | Date       | Pull Request                                                                                                      | Subject                                                                                                                                                                               |
 |:------------|:-----------|:------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 4.4.9       | 2026-05-26 | [78346](https://github.com/airbytehq/airbyte/pull/78346)                                                          | Add an opt-in inclusive lower-bound option for cursor-based incremental syncs.                                                                                                        |
 | 4.4.8       | 2026-05-25 | [78415](https://github.com/airbytehq/airbyte/pull/78415)                                                          | Classify Azure read-replica error 3947 as transient so affected syncs retry instead of failing..                                                                                      |
 | 4.4.7       | 2026-05-12 | [78033](https://github.com/airbytehq/airbyte/pull/78033)                                                          | Re-release the Java connector base image revert after the 4.4.6 publish failure.                                                                                                      |
 | 4.4.6       | 2026-05-07 | [77856](https://github.com/airbytehq/airbyte/pull/77856)                                                          | Revert the Java connector base image to resolve connection issues and remove registry rollback overrides.                                                                             |
