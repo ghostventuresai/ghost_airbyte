@@ -198,6 +198,10 @@ Data related to [marketing attribution](https://www.shopify.com/au/blog/marketin
 | Incremental - Append Sync | Yes                  |
 | Namespaces                | No                   |
 
+## IP allow list
+
+If you use Airbyte Cloud and your organization restricts access to specific IPs, add the [Airbyte Cloud IP addresses](https://docs.airbyte.com/platform/operating-airbyte/ip-allowlist) to your allow list.
+
 ## Data type map
 
 | Integration Type | Airbyte Type |
@@ -254,10 +258,6 @@ If you synced one of these streams on an earlier connector version and suspect m
 
 </details>
 
-## IP allow list
-
-If you use Airbyte Cloud and your organization restricts access to specific IPs, add the [Airbyte Cloud IP addresses](https://docs.airbyte.com/platform/operating-airbyte/ip-allowlist) to your allow list.
-
 ## Changelog
 
 <details>
@@ -265,6 +265,7 @@ If you use Airbyte Cloud and your organization restricts access to specific IPs,
 
 | Version    | Date       | Pull Request                                             | Subject                                                                                                                                                                                                                                                                                                                                                                                   |
 |:-----------|:-----------|:---------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 3.5.1 | 2026-05-28 | [78494](https://github.com/airbytehq/airbyte/pull/78494) | Migrated the `OrderRefunds` stream from REST nested extraction to Shopify GraphQL BULK. |
 | 3.5.0 | 2026-05-28 | [78464](https://github.com/airbytehq/airbyte/pull/78464) | Migrated the `Fulfillments` stream from REST nested extraction to Shopify GraphQL BULK; incremental sync cost is proportional to total shop order count. |
 | 3.4.0 | 2026-05-12 | [76192](https://github.com/airbytehq/airbyte/pull/76192) | Add `lookback_window_in_days` config option to re-fetch recent records during incremental syncs, preventing missing data from race conditions or late-arriving updates. |
 | 3.3.3 | 2026-05-11 | [77005](https://github.com/airbytehq/airbyte/pull/77005) | Fix some incremental GraphQL Bulk streams silently skipping parent records when a bulk job checkpoints mid-output. Use the parent cursor tracked by the bulk record producer to advance the next slice, not the child record's cursor. |
