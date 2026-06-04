@@ -146,7 +146,7 @@ Navigate to the Airbyte UI to set up Redshift as a destination:
 
 | Field                                                                                                                                         | Description                                                                                                                                                               |
 |:----------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [JDBC URL Params](https://docs.aws.amazon.com/redshift/latest/mgmt/jdbc20-configuration-options.html) (Optional)                              | Additional properties to pass to the JDBC URL string when connecting to the database, formatted as `key=value` pairs separated by `&`. Example: `key1=value1&key2=value2` |
+| [JDBC URL Params](https://docs.aws.amazon.com/redshift/latest/mgmt/jdbc20-configuration-options.html) (Optional)                              | Additional properties to pass to the JDBC driver when connecting to the database, formatted as `key=value` pairs separated by `&`. Example: `key1=value1&key2=value2`. See [Encryption](#encryption) for details on how `sslmode` interacts with the default SSL configuration. |
 | [SSH Tunnel Method](https://docs.airbyte.com/platform/using-airbyte/configuring-connections/configuring-the-connection#ssh-tunnel) (Optional) | Whether to initiate an SSH tunnel before connecting to the database, and if so, which kind of authentication to use.                                                      |
 | Drop CASCADE (Optional)                                                                                                                       | Whether to use `CASCADE` when dropping tables and columns. **Warning:** This deletes data in all dependent objects (views, etc.), including during schema evolution. Default: `false`. |
 
@@ -238,7 +238,9 @@ The Redshift destination connector supports the following
 
 ### Encryption
 
-All Redshift connections are encrypted using SSL.
+All Redshift connections are encrypted using SSL. By default, the connector sets `ssl=true` and uses `NonValidatingFactory` as the SSL socket factory, which encrypts the connection without verifying the server certificate.
+
+To enable certificate verification, set `sslmode` in the **JDBC URL Params** field (for example, `sslmode=verify-full`). When `sslmode` is present, the connector removes the default `sslfactory` setting because the two options are mutually exclusive in the Redshift JDBC driver. Allowed `sslmode` values: `disable`, `allow`, `prefer`, `require`, `verify-ca`, `verify-full`. See [Configuring authentication and SSL](https://docs.aws.amazon.com/redshift/latest/mgmt/jdbc20-configure-authentication-ssl.html) in the AWS documentation for details.
 
 ## Troubleshooting
 
