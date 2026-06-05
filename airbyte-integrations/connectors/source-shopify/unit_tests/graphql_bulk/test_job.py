@@ -13,7 +13,6 @@ from source_shopify.streams.streams import (
     Collections,
     CustomerAddress,
     CustomerJourneySummary,
-    DiscountCodes,
     FulfillmentOrders,
     InventoryItems,
     InventoryLevels,
@@ -394,7 +393,6 @@ def test_job_read_file_invalid_filename(mocker, auth_config) -> None:
         (CustomerJourneySummary, "customer_journey_jsonl_content_example", "customer_journey_parse_response_expected_result"),
         (MetafieldOrders, "metafield_jsonl_content_example", "metafield_parse_response_expected_result"),
         (FulfillmentOrders, "filfillment_order_jsonl_content_example", "fulfillment_orders_response_expected_result"),
-        (DiscountCodes, "discount_codes_jsonl_content_example", "discount_codes_response_expected_result"),
         (Collections, "collections_jsonl_content_example", "collections_response_expected_result"),
         (TransactionsGraphql, "transactions_jsonl_content_example", "transactions_response_expected_result"),
         (InventoryItems, "inventory_items_jsonl_content_example", "inventory_items_response_expected_result"),
@@ -409,7 +407,6 @@ def test_job_read_file_invalid_filename(mocker, auth_config) -> None:
         "CustomerJourneySummary",
         "MetafieldOrders",
         "FulfillmentOrders",
-        "DiscountCodes",
         "Collections",
         "TransactionsGraphql",
         "InventoryItems",
@@ -443,39 +440,6 @@ def test_bulk_stream_parse_response(
         assert test_records == [expected_result]
     elif isinstance(expected_result, list):
         assert test_records == expected_result
-
-
-@pytest.mark.parametrize(
-    "stream, stream_state, with_start_date, expected_start",
-    [
-        (DiscountCodes, {}, True, "2023-01-01T00:00:00+00:00"),
-        # here the config migration is applied and the value should be "2020-01-01"
-        (DiscountCodes, {}, False, "2020-01-01T00:00:00+00:00"),
-        (DiscountCodes, {"updated_at": "2022-01-01T00:00:00Z"}, True, "2022-01-01T00:00:00+00:00"),
-        (DiscountCodes, {"updated_at": "2021-01-01T00:00:00Z"}, False, "2021-01-01T00:00:00+00:00"),
-    ],
-    ids=[
-        "No State, but Start Date",
-        "No State, No Start Date - should fallback to 2018",
-        "With State, Start Date",
-        "With State, No Start Date",
-    ],
-)
-def test_stream_slices(
-    auth_config,
-    stream,
-    stream_state,
-    with_start_date,
-    expected_start,
-) -> None:
-    # simulating `None` for `start_date` and `config migration`
-    if not with_start_date:
-        auth_config["start_date"] = "2020-01-01"
-
-    stream = stream(auth_config)
-    stream.job_manager._job_size = 1000
-    test_result = list(stream.stream_slices(stream_state=stream_state))
-    assert test_result[0].get("start") == expected_start
 
 
 @pytest.mark.parametrize(
