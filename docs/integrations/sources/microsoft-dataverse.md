@@ -32,13 +32,13 @@ Any type not listed above is mapped to `string`.
 
 ### Features
 
-| Feature                       | Supported? | Notes                                                                                                                                                                               |
-| :---------------------------- | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full Refresh Sync             | Yes        |                                                                                                                                                                                     |
-| Incremental Sync              | Yes        | Uses [Dataverse change tracking](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems) with OData delta links |
-| Replicate Incremental Deletes | Yes        | Deleted records are emitted with only the primary key; all other fields are null                                                                                                     |
-| SSL connection                | Yes        |                                                                                                                                                                                     |
-| Namespaces                    | No         |                                                                                                                                                                                     |
+| Feature | Supported? | Notes |
+| :--- | :--- | :--- |
+| Full Refresh Sync | Yes | |
+| Incremental Sync | Yes | Uses [Dataverse change tracking](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems) with OData delta links |
+| Replicate Incremental Deletes | Yes | Deleted records are emitted with only the primary key; all other fields are null |
+| SSL connection | Yes | |
+| Namespaces | No | |
 
 Incremental sync relies on [change tracking](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems). Only entities that have change tracking enabled appear as incremental streams. Entities without change tracking support full refresh only. You can enable change tracking on a table in the [Power Apps maker portal](https://make.powerapps.com) under **Tables > Properties > Advanced options > Track changes**.
 
