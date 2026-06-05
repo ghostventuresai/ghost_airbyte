@@ -2,60 +2,68 @@
 
 ## Sync overview
 
-This source can sync data for the [Microsoft Dataverse API](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) to work with [Microsoft Dataverse](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/overview).
-
-This connector currently uses version v9.2 of the API
+The Microsoft Dataverse source connector syncs data from a [Microsoft Dataverse](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/overview) environment using the [Dataverse Web API](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/overview) (v9.2).
 
 ### Output schema
 
-This source will automatically discover the schema of the Entities of your Dataverse instance using the [EntityDefinitions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/entitymetadata) API with `$select` projection to retrieve only the required metadata fields.
+The connector automatically discovers all entities in your Dataverse instance using the [EntityDefinitions](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/entitymetadata) metadata API. Each entity becomes a stream. The connector uses `$select` projection during discovery to retrieve only the metadata fields it needs, keeping the response small even for large instances.
 
 ### Data type mapping
 
-| Integration Type   | Airbyte Type              | Notes                 |
-| :----------------- | :------------------------ | :-------------------- |
-| `String`           | `string`                  |                       |
-| `UniqueIdentifier` | `string`                  |                       |
-| `DateTime` (DateOnly) | `date`               | Fields with DateTimeBehavior=DateOnly |
-| `DateTime` (other)  | `timestamp with timezone` | UserLocal and TimeZoneIndependent |
-| `Integer`          | `integer`                 |                       |
-| `BigInt`           | `integer`                 |                       |
-| `Money`            | `number`                  |                       |
-| `Boolean`          | `boolean`                 |                       |
-| `Double`           | `number`                  |                       |
-| `Decimal`          | `number`                  |                       |
-| `Status`           | `integer`                 |                       |
-| `State`            | `integer`                 |                       |
-| `Virtual`          | None                      | We skip virtual types |
+| Integration Type      | Airbyte Type              | Notes                                    |
+| :-------------------- | :------------------------ | :--------------------------------------- |
+| `String`              | `string`                  |                                          |
+| `UniqueIdentifier`    | `string`                  |                                          |
+| `DateTime` (DateOnly) | `date`                    | Fields with `DateTimeBehavior=DateOnly`  |
+| `DateTime` (other)    | `timestamp with timezone` | `UserLocal` and `TimeZoneIndependent`    |
+| `Integer`             | `integer`                 |                                          |
+| `BigInt`              | `integer`                 |                                          |
+| `Money`               | `number`                  |                                          |
+| `Boolean`             | `boolean`                 |                                          |
+| `Double`              | `number`                  |                                          |
+| `Decimal`             | `number`                  |                                          |
+| `Picklist`            | `integer`                 | Option set numeric value                 |
+| `Lookup`              | `string`                  | Exposed as `_<name>_value` GUID columns  |
+| `Status`              | `integer`                 |                                          |
+| `State`               | `integer`                 |                                          |
+| `Virtual`             | _(skipped)_               | Virtual fields are not synced            |
 
-Other types are defined as `string`.
+Any type not listed above is mapped to `string`.
 
 ### Features
 
-| Feature                       | Supported?\(Yes/No\) | Notes                                                      |
-| :---------------------------- | :------------------- | :--------------------------------------------------------- |
-| Full Refresh Sync             | Yes                  |                                                            |
-| Incremental Sync              | Yes                  |                                                            |
-| CDC                           | Yes                  | Not all entities support it. Deleted data only have the ID |
-| Replicate Incremental Deletes | Yes                  |                                                            |
-| SSL connection                | Yes                  |                                                            |
-| Namespaces                    | No                   |                                                            |
+| Feature                       | Supported? | Notes                                                                                                                                                                               |
+| :---------------------------- | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full Refresh Sync             | Yes        |                                                                                                                                                                                     |
+| Incremental Sync              | Yes        | Uses [Dataverse change tracking](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems) with OData delta links |
+| Replicate Incremental Deletes | Yes        | Deleted records are emitted with only the primary key; all other fields are null                                                                                                     |
+| SSL connection                | Yes        |                                                                                                                                                                                     |
+| Namespaces                    | No         |                                                                                                                                                                                     |
+
+Incremental sync relies on [change tracking](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-change-tracking-synchronize-data-external-systems). Only entities that have change tracking enabled appear as incremental streams. Entities without change tracking support full refresh only. You can enable change tracking on a table in the [Power Apps maker portal](https://make.powerapps.com) under **Tables > Properties > Advanced options > Track changes**.
 
 ## Getting started
 
 ### Requirements
 
-- Application \(client\) ID
-- Directory \(tenant\) ID
-- Client secrets
+- A Microsoft Dataverse environment URL (for example, `https://yourorg.crm.dynamics.com`)
+- An [app registration](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-app-azure-active-directory) in Microsoft Entra ID with a client secret
+- An [application user](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users) in your Dataverse environment assigned a security role with read access to the tables you want to sync
 
 ### Setup guide
 
-The Microsoft Dataverse API uses OAuth2 for authentication. We need a 'client_credentials' type, that we usually get by using an App Registration.
-https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth
+This connector authenticates using the OAuth 2.0 `client_credentials` flow. You need to register an application in Microsoft Entra ID and create an application user in your Dataverse environment.
 
-The procedure to generate the credentials and setup the necessary permissions is well described in this post from Magnetism blog:
-https://blog.magnetismsolutions.com/blog/paulnieuwelaar/2021/9/21/setting-up-an-application-user-in-dynamics-365
+1. **Register an app in Microsoft Entra ID.** Follow the [Microsoft tutorial](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-app-azure-active-directory) to register a new application. Under **Certificates & secrets**, create a client secret and note the secret value.
+2. **Create an application user in Dataverse.** In the [Power Platform admin center](https://admin.powerplatform.microsoft.com), open your environment, go to **Settings > Users + permissions > Application users**, and add your app registration's client ID. Assign a security role that grants read access to the tables you want to replicate (for example, a custom role or the built-in **Service Reader** role).
+3. **Configure the connector in Airbyte.** Enter the following values:
+   - **URL**: Your Dataverse environment URL (for example, `https://yourorg.crm.dynamics.com`). Do not include a trailing slash or path.
+   - **Tenant ID**: The directory (tenant) ID from your app registration's **Overview** page in the Azure portal.
+   - **Client ID**: The application (client) ID from your app registration.
+   - **Client Secret**: The client secret value you created in step 1.
+   - **Max page size** _(optional)_: The maximum number of records per API response page. Defaults to 5000. Reduce this if you encounter timeouts on tables with wide rows.
+
+For more details about Dataverse OAuth authentication, see [Use OAuth with Dataverse](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth).
 
 ## IP allow list
 
@@ -69,7 +77,7 @@ If you use Airbyte Cloud and your organization restricts access to specific IPs,
 | Version | Date       | Pull Request                                             | Subject                                                                                |
 | :------ | :--------- | :------------------------------------------------------- | :------------------------------------------------------------------------------------- |
 | 1.0.1 | 2026-06-02 | [78805](https://github.com/airbytehq/airbyte/pull/78805) | Update dependencies |
-| 1.0.0 | 2026-05-06 | [77565](https://github.com/airbytehq/airbyte/pull/77565) | Map DateOnly fields to `date` format instead of `date-time`. Add `$select` projection to discovery to reduce metadata payload size. Streams with DateOnly fields require a schema refresh and data reset. |
+| 1.0.0 | 2026-05-13 | [77565](https://github.com/airbytehq/airbyte/pull/77565) | Map DateOnly fields to `date` format instead of `date-time`. Add `$select` projection to discovery to reduce metadata payload size. Streams with DateOnly fields require a schema refresh and data reset. |
 | 0.1.32 | 2025-05-10 | [60052](https://github.com/airbytehq/airbyte/pull/60052) | Update dependencies |
 | 0.1.31 | 2025-05-03 | [59292](https://github.com/airbytehq/airbyte/pull/59292) | Update dependencies |
 | 0.1.30 | 2025-04-26 | [58830](https://github.com/airbytehq/airbyte/pull/58830) | Update dependencies |
