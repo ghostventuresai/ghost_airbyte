@@ -126,9 +126,6 @@ definitions:
           start_time_option:
             field_name: after
             inject_into: request_parameter
-          end_time_option:
-            field_name: before
-            inject_into: request_parameter
     schema_loader:
       $ref: "#/definitions/schema_loader"
     retriever:
@@ -152,11 +149,13 @@ definitions:
           inject_into: "request_parameter"
           field_name: "limit"
         pagination_strategy:
-          type: "OffsetIncrement"
-          page_size: 10000
+          type: "CursorPagination"
+          cursor_value: "{{ response['results'][-1]['timestamp'] if response['results'] else '' }}"
+          stop_condition: "{{ not response['results'] }}"
+          page_size: 1000
         page_token_option:
           type: RequestOption
-          field_name: "offset"
+          field_name: "before"
           inject_into: "request_parameter"
 
 streams:
