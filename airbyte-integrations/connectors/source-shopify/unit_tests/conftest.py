@@ -662,6 +662,14 @@ def filfillment_order_jsonl_content_example():
 
 
 @pytest.fixture
+def fulfillment_jsonl_content_example():
+    return """{"__typename":"Order","id":"gid://shopify/Order/1","updatedAt":"2023-04-24T18:00:10Z"}
+{"__typename":"Fulfillment","id":"gid://shopify/Fulfillment/2","createdAt":"2023-04-24T18:00:09Z","updatedAt":"2023-04-24T18:00:10Z","name":"#1001.1","status":"CLOSED","location":{"id":"gid://shopify/Location/3"},"service":{"serviceName":"manual"},"trackingInfo":[{"company":"UPS","number":"1Z999","url":"https://example.com/track"}],"__parentId":"gid://shopify/Order/1"}
+{"__typename":"Order","id":"gid://shopify/Order/8","updatedAt":"2023-04-24T18:00:11Z"}
+"""
+
+
+@pytest.fixture
 def order_risks_jsonl_content_example():
     return """{"__typename":"Order","updatedAt":"2023-09-09T09:57:43Z","order_id":"gid:\/\/shopify\/Order\/3944273805501","risk":{"recommendation":"NONE","assessments":[{"risk_level":"NONE","facts":[{"description":"Card Verification Value (CVV) isn't available","sentiment":"NEUTRAL"},{"description":"Billing address or credit card's address wasn't available","sentiment":"NEUTRAL"},{"description":"Billing address ZIP or postal code isn't available to match with credit card's registered address","sentiment":"NEUTRAL"},{"description":"The payment method used isn't available","sentiment":"NEUTRAL"},{"description":"Location of IP address used to place the order isn't available","sentiment":"NEUTRAL"},{"description":"Distance between shipping address and location of IP address isn't available","sentiment":"NEUTRAL"},{"description":"The billing country or the country of the IP used to place the order isn't available","sentiment":"NEUTRAL"},{"description":"Can't determine if a high risk internet connection was used because the IP address isn't available","sentiment":"NEUTRAL"},{"description":"There was 1 payment attempt","sentiment":"POSITIVE"}],"provider":null}]}}
 {"__typename":"Order","updatedAt":"2023-09-19T14:29:22Z","order_id":"gid:\/\/shopify\/Order\/3945528492221","risk":{"recommendation":"CANCEL","assessments":[{"risk_level":"NONE","facts":[{"description":"Card Verification Value (CVV) isn't available","sentiment":"NEUTRAL"},{"description":"Billing address or credit card's address wasn't available","sentiment":"NEUTRAL"},{"description":"Billing address ZIP or postal code isn't available to match with credit card's registered address","sentiment":"NEUTRAL"},{"description":"The payment method used isn't available","sentiment":"NEUTRAL"},{"description":"Location of IP address used to place the order isn't available","sentiment":"NEUTRAL"},{"description":"Distance between shipping address and location of IP address isn't available","sentiment":"NEUTRAL"},{"description":"The billing country or the country of the IP used to place the order isn't available","sentiment":"NEUTRAL"},{"description":"Can't determine if a high risk internet connection was used because the IP address isn't available","sentiment":"NEUTRAL"},{"description":"There was 1 payment attempt","sentiment":"POSITIVE"}],"provider":null},{"risk_level":"HIGH","facts":[{"description":"This order came from an anonymous proxy","sentiment":"NEGATIVE"}],"provider":{"features":[],"description":null,"handle":null,"embedded":false,"title":"Airbyte Test","published":false,"developer_name":"app developer","developer_type":"MERCHANT","app_store_app_url":null,"install_url":null,"app_store_developer_url":null,"is_post_purchase_app_in_use":false,"previously_installed":false,"pricing_details_summary":"Free","pricing_details":null,"privacy_policy_url":null,"public_category":"CUSTOM","uninstall_message":"You won't be able to view or access features for this app anymore. Discounts that use this app will also be deleted.","webhook_api_version":"2023-04","shopify_developed":false,"provider_id":"gid:\/\/shopify\/App\/5505221","failed_requirements":[],"feedback":null}}]}}\n"""
@@ -809,6 +817,60 @@ def fulfillment_orders_response_expected_result():
             }
         ],
         "merchant_requests": [{"id": 333, "message": None, "kind": "FULFILLMENT_REQUEST", "request_options": {"notify_customer": True}}],
+        "shop_url": "test_shop",
+    }
+
+
+@pytest.fixture
+def fulfillment_response_expected_result():
+    return {
+        "id": 2,
+        "created_at": "2023-04-24T18:00:09+00:00",
+        "updated_at": "2023-04-24T18:00:10+00:00",
+        "name": "#1001.1",
+        "status": "CLOSED",
+        "admin_graphql_api_id": "gid://shopify/Fulfillment/2",
+        "order_id": 1,
+        "location_id": 3,
+        "service": "manual",
+        "tracking_company": "UPS",
+        "tracking_number": "1Z999",
+        "tracking_url": "https://example.com/track",
+        "tracking_numbers": ["1Z999"],
+        "tracking_urls": ["https://example.com/track"],
+        "line_items": [
+            {
+                "admin_graphql_api_id": "gid://shopify/LineItem/5",
+                "id": 5,
+                "name": "Widget",
+                "quantity": 2,
+                "sku": "SKU-1",
+                "taxable": True,
+                "title": "Widget",
+                "vendor": "Vendor",
+                "price_set": {
+                    "shop_money": {"amount": 10.5, "currency_code": "USD"},
+                    "presentment_money": {"amount": 10.5, "currency_code": "USD"},
+                },
+                "variant_id": 6,
+                "variant_inventory_management": None,
+                "variant_title": "Blue",
+                "product_id": 7,
+                "price": 10.5,
+                "duties": [
+                    {
+                        "id": 9,
+                        "country_code_of_origin": "US",
+                        "harmonized_system_code": "123456",
+                        "shop_money": {"amount": 1.25, "currency_code": "USD"},
+                        "presentment_money": {"amount": 1.25, "currency_code": "USD"},
+                        "tax_lines": [],
+                    }
+                ],
+                "fulfillable_quantity": 0,
+                "fulfillment_line_item_id": 4,
+            }
+        ],
         "shop_url": "test_shop",
     }
 

@@ -113,8 +113,8 @@ def test_path(stream, stream_slice, expected_path, config) -> None:
         (Transactions, {"order_id": 12345}, "orders/12345/transactions.json"),
         # Nested Substreams
         (OrderRefunds, None, ""),
-        (Fulfillments, None, ""),
         # GQL BULK stream
+        (Fulfillments, None, "graphql.json"),
         (OrderRisks, None, "graphql.json"),
         (DiscountCodes, None, "graphql.json"),
         (FulfillmentOrders, None, "graphql.json"),
